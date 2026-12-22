@@ -53,8 +53,8 @@ export type DropdownComponentProps = {
 export type DownloadBoxComponentProps = {
   geneSegment: string;
   geneObjectArray: GeneObject[];
-  setPropsSelectionArray: (propsSelectionArray: string[]) => void;
-  radialSelected: string;
+  selectedGenes: string[];
+  setSelectedGenes: React.Dispatch<React.SetStateAction<string[]>>;
 };
 
 export interface GeneObject {

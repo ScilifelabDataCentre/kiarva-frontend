@@ -43,7 +43,24 @@ export default function DownloadPage(): ReactElement {
   // const [trdSelectionArray, setTrdSelectionArray] = useState<string[]>([]);
 
   // all selections combined
-  const [selectionArr, setSelectionArr] = useState<string[]>([]);
+  const selectionArr = isPrepubEnv
+    ? ighSelectionArray.concat(
+        //   igkSelectionArray,
+        //   iglSelectionArray,
+        //   traSelectionArray,
+        //   trbSelectionArray,
+        trgSelectionArray,
+        //   trdSelectionArray
+      )
+    : ighSelectionArray;
+
+  // Which genes are available depends on the fasta type, so changing it clears
+  // every selection.
+  function handleFastaTypeChange(fastaType: string) {
+    setFastaTypeSelected(fastaType);
+    setIghSelectionArray([]);
+    setTrgSelectionArray([]);
+  }
 
   function getDownloadNamePartsFromGene(gene: string): {
     filePrefix: string;
@@ -132,22 +149,6 @@ export default function DownloadPage(): ReactElement {
     }
   }
 
-  useEffect(() => {
-    if (!isPrepubEnv) {
-      setSelectionArr(ighSelectionArray);
-    }
-    else if (isPrepubEnv) {
-      setSelectionArr(ighSelectionArray.concat(
-          //   igkSelectionArray,
-          //   iglSelectionArray,
-          //   traSelectionArray,
-          //   trbSelectionArray,
-          trgSelectionArray,
-          //   trdSelectionArray
-      ))
-    }
-  }, [ighSelectionArray, trgSelectionArray]); 
-
   return (
     <main className={BODY_CLASSES}>
       <h1 className={H_1}>Download FASTA files</h1>
@@ -189,7 +190,7 @@ export default function DownloadPage(): ReactElement {
           <legend className="sr-only">Select FASTA file type</legend>
           <RadioGroup
             value={fastaTypeSelected}
-            onValueChange={setFastaTypeSelected}
+            onValueChange={handleFastaTypeChange}
           >
             <div className="flex items-center gap-3">
               <RadioGroupItem
@@ -250,8 +251,8 @@ export default function DownloadPage(): ReactElement {
               { name: "IGHJ", isAvailable: fastaTypeSelected === "genomic" },
               // { name: "IGH constant", isAvailable: false },
             ]}
-            setPropsSelectionArray={setIghSelectionArray}
-            radialSelected={fastaTypeSelected}
+            selectedGenes={ighSelectionArray}
+            setSelectedGenes={setIghSelectionArray}
           ></DownloadBoxComponent>
           {/* <DownloadBoxComponent
           geneSegment="IGK"
@@ -260,7 +261,8 @@ export default function DownloadPage(): ReactElement {
             { name: "IGKJ", isAvailable: false },
             { name: "IGK constant", isAvailable: false },
           ]}
-          setPropsSelectionArray={setIgkSelectionArray}
+          selectedGenes={igkSelectionArray}
+          setSelectedGenes={setIgkSelectionArray}
         ></DownloadBoxComponent> */}
           {/* <DownloadBoxComponent
           geneSegment="IGL"
@@ -269,7 +271,8 @@ export default function DownloadPage(): ReactElement {
             { name: "IGLJ", isAvailable: false },
             { name: "IGL constant", isAvailable: false },
           ]}
-          setPropsSelectionArray={setIglSelectionArray}
+          selectedGenes={iglSelectionArray}
+          setSelectedGenes={setIglSelectionArray}
         ></DownloadBoxComponent> */}
         </div>
       </section>
@@ -288,7 +291,8 @@ export default function DownloadPage(): ReactElement {
             { name: "TRAJ", isAvailable: false },
             { name: "TRA constant", isAvailable: false },
           ]}
-          setPropsSelectionArray={setTraSelectionArray}
+          selectedGenes={traSelectionArray}
+          setSelectedGenes={setTraSelectionArray}
         ></DownloadBoxComponent> */}
           {/* <DownloadBoxComponent
           geneSegment="TRB"
@@ -298,7 +302,8 @@ export default function DownloadPage(): ReactElement {
             { name: "TRBJ", isAvailable: false },
             { name: "TRB constant", isAvailable: false },
           ]}
-          setPropsSelectionArray={setTrbSelectionArray}
+          selectedGenes={trbSelectionArray}
+          setSelectedGenes={setTrbSelectionArray}
         ></DownloadBoxComponent> */}
           <DownloadBoxComponent
             geneSegment="TRG"
@@ -310,8 +315,8 @@ export default function DownloadPage(): ReactElement {
               { name: "TRGJ", isAvailable: false },
               { name: "TRG constant", isAvailable: false },
             ]}
-            setPropsSelectionArray={setTrgSelectionArray}
-            radialSelected={fastaTypeSelected}
+            selectedGenes={trgSelectionArray}
+            setSelectedGenes={setTrgSelectionArray}
           ></DownloadBoxComponent>
           {/* <DownloadBoxComponent
           geneSegment="TRD"
@@ -321,7 +326,8 @@ export default function DownloadPage(): ReactElement {
             { name: "TRDJ", isAvailable: false },
             { name: "TRD constant", isAvailable: false },
             ]}
-            setPropsSelectionArray={setTrdSelectionArray}
+            selectedGenes={trdSelectionArray}
+            setSelectedGenes={setTrdSelectionArray}
             ></DownloadBoxComponent> */}
         </div>
       </section>
