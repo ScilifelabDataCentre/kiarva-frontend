@@ -300,10 +300,13 @@ export default function HeaderComponent() {
   const toggleMenu = useCallback(() => setIsMenuOpen((prev) => !prev), []);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 
-  // Close mobile menu on route change
-  useEffect(() => {
+  // Close mobile menu on route change. Adjusting state during render instead of
+  // in an effect means the open menu is never painted on the new page.
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setIsMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Focus-trap hook
   useMobileMenuTrap(isMenuOpen, mobileNavRef, hamburgerRef, closeMenu);
