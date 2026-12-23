@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { DownloadBoxComponentProps } from "@/interfaces/types";
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -8,42 +8,18 @@ import { Checkbox } from "@/components/ui/checkbox"
 const DownloadBoxComponent: React.FC<DownloadBoxComponentProps> = ({
   geneSegment,
   geneObjectArray,
-  setPropsSelectionArray,
-  radialSelected,
+  selectedGenes,
+  setSelectedGenes,
 }) => {
-  // State to track if the whole gene segment is selected
-  const [wholeGeneSegmentSelected, setWholeGeneSegmentSelected] =
-    useState(false);
-
-  // State to track selected genes
-  const [genesSelectedArray, setGenesSelectedArray] = useState<string[]>([]);
-
   // Filter available genes from the geneObjectArray
   const availableGeneObjectArray = geneObjectArray.filter(
     (gene) => gene.isAvailable
   );
 
-  useEffect(() => {
-    setGenesSelectedArray([]);
-    setWholeGeneSegmentSelected(false);
-  }, [radialSelected]);
-
-  // Effect to update selected genes array when wholeGeneSegmentSelected changes
-  useEffect(() => {
-    if (wholeGeneSegmentSelected) {
-      setGenesSelectedArray(availableGeneObjectArray.map((gene) => gene.name));
-    }
-  }, [wholeGeneSegmentSelected]);
-
-  // Effect to update wholeGeneSegmentSelected based on the length of genesSelectedArray
-  useEffect(() => {
-    setPropsSelectionArray(genesSelectedArray);
-    if (genesSelectedArray.length === availableGeneObjectArray.length && genesSelectedArray.length > 0) {
-      setWholeGeneSegmentSelected(true);
-    } else {
-      setWholeGeneSegmentSelected(false);
-    }
-  }, [genesSelectedArray]);
+  // The segment counts as selected when every available gene is
+  const wholeGeneSegmentSelected =
+    selectedGenes.length > 0 &&
+    selectedGenes.length === availableGeneObjectArray.length;
 
   return (
     <fieldset className="basis-1/6 rounded-2xl mt-4 lg:mt-6 bg-white shadow-lg hover:shadow-2xl">
@@ -54,10 +30,11 @@ const DownloadBoxComponent: React.FC<DownloadBoxComponentProps> = ({
         <Checkbox 
           checked={wholeGeneSegmentSelected} 
           onCheckedChange={() => {
-            setWholeGeneSegmentSelected(!wholeGeneSegmentSelected);
-            if (wholeGeneSegmentSelected) {
-              setGenesSelectedArray([]);
-            }
+            setSelectedGenes(
+              wholeGeneSegmentSelected
+                ? []
+                : availableGeneObjectArray.map((gene) => gene.name)
+            );
           }}
           aria-label={`Select all ${geneSegment} genes`}
            />
@@ -78,12 +55,12 @@ const DownloadBoxComponent: React.FC<DownloadBoxComponentProps> = ({
           }`}
         >
           <Checkbox 
-            checked={genesSelectedArray.includes(gene.name)} 
+            checked={selectedGenes.includes(gene.name)} 
             disabled={!gene.isAvailable}
             aria-label={`Select ${gene.name}`}
             aria-disabled={!gene.isAvailable}
             onCheckedChange={() => {
-              setGenesSelectedArray((prevGenesSelectedArray) => {
+              setSelectedGenes((prevGenesSelectedArray) => {
                 if (!prevGenesSelectedArray.includes(gene.name)) {
                   // If the gene is not already selected, add it to the array
                   return [...prevGenesSelectedArray, gene.name];
