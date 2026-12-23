@@ -4,7 +4,6 @@ import { ReactElement, useEffect, useState } from "react";
 import FrequencyPlotComponent from "@/components/FrequencyPlotComponent";
 import {
   IGeneFrequencyData,
-  IPopulationRegion,
 } from "@/interfaces/types";
 import {
   getGenomicPopulationFrequencies,
@@ -47,9 +46,6 @@ export default function GenomicPlot(prop: { selectedAllele: string }): ReactElem
   const [popFreqAPIData, setPopFreqAPIData] = useState<IGeneFrequencyData[]>(
     popFreqDataNoSelection
   );
-  const [superpopulationRegions, setSuperpopulationRegions] = useState<
-    IPopulationRegion[]
-  >([{ superpopulation: "", population: "" }]);
 
   async function getGeneFreqData(allele: string) {
     setSuperpopFreqAPIData(await getGenomicSuperpopulationFrequencies(allele));
@@ -67,14 +63,6 @@ export default function GenomicPlot(prop: { selectedAllele: string }): ReactElem
     }
   }, [prop.selectedAllele]);
 
-  // fetch region data (which subpopulation belongs to which superpopulation)
-  // either on page load or when currentPicks is changed
-  // (should be on page load, but seemed a bit slow or unresponsive sometimes
-  // so added currentPicks for safety)
-  useEffect(() => {
-    setSuperpopulationRegions(populationSubsets);
-  }, []);
-
   // Render the component
   return (
     <>
@@ -82,7 +70,7 @@ export default function GenomicPlot(prop: { selectedAllele: string }): ReactElem
         superpopulationAPIData={superpopFreqAPIData}
         superpopulationColors={superPopulationColorsDict}
         populationAPIData={popFreqAPIData}
-        superpopulationRegions={superpopulationRegions}
+        superpopulationRegions={populationSubsets}
       />
     </>
   );

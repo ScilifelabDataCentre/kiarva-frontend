@@ -7,7 +7,6 @@ import { ReactElement, useEffect, useState } from "react";
 import FrequencyPlotComponent from "@/components/FrequencyPlotComponent";
 import {
   IGeneFrequencyData,
-  IPopulationRegion,
 } from "@/interfaces/types";
 import {
   getAminoAcidPopulationFrequencies,
@@ -50,9 +49,6 @@ export default function AminoAcidPlot(prop: { selectedAllele: string }): ReactEl
   const [popFreqAPIData, setPopFreqAPIData] = useState<IGeneFrequencyData[]>(
     popFreqDataNoSelection
   );
-  const [superpopulationRegions, setSuperpopulationRegions] = useState<
-    IPopulationRegion[]
-  >([{ superpopulation: "", population: "" }]);
 
   const [topAlleleAA, setTopAlleleAA] = useState<string>("");
 
@@ -85,14 +81,6 @@ export default function AminoAcidPlot(prop: { selectedAllele: string }): ReactEl
     }
   }, [topAlleleAA]);
 
-  // fetch region data (which subpopulation belongs to which superpopulation)
-  // either on page load or when currentPicks is changed
-  // (should be on page load, but seemed a bit slow or unresponsive sometimes
-  // so added currentPicks for safety)
-  useEffect(() => {
-    setSuperpopulationRegions(populationSubsets);
-  }, []);
-
   // Render the component
   return (
     <>
@@ -104,7 +92,7 @@ export default function AminoAcidPlot(prop: { selectedAllele: string }): ReactEl
           superpopulationAPIData={superpopFreqAPIData}
           superpopulationColors={superPopulationColorsDict}
           populationAPIData={popFreqAPIData}
-          superpopulationRegions={superpopulationRegions}
+          superpopulationRegions={populationSubsets}
         />
       </section>
     </>

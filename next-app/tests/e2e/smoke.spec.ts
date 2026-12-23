@@ -124,6 +124,29 @@ test.describe("Header navigation", () => {
       ).toBeVisible();
     }
   });
+
+  test("mobile menu closes on navigation, including browser back", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await mockBackend(page);
+    await page.goto("/");
+    // A click sent before hydration is dropped.
+    await page.waitForLoadState("networkidle");
+    const toggle = page.locator('button[aria-controls="mobile-navigation"]');
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.locator('#mobile-navigation a[href="/download"]').click();
+    await expect(page).toHaveURL("/download");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
 });
 
 // -----------------------------------------------------------------------------

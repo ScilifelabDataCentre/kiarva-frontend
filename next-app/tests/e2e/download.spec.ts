@@ -128,4 +128,71 @@ test.describe("Download page", () => {
       /Homo-sapiens_Igh_V_translated/,
     );
   });
+
+  test("segment checkbox selects and clears every available gene", async ({
+    page,
+  }) => {
+    const all = page.getByRole("checkbox", { name: "Select all IGH genes" });
+    const genes = ["IGHV", "IGHD", "IGHJ"].map((gene) =>
+      page.getByRole("checkbox", { name: `Select ${gene}`, exact: true }),
+    );
+
+    await all.click();
+    for (const gene of genes) await expect(gene).toBeChecked();
+
+    // Unticking one gene unticks the segment but keeps the other genes.
+    await genes[2].click();
+    await expect(all).not.toBeChecked();
+    await expect(genes[0]).toBeChecked();
+    await expect(genes[1]).toBeChecked();
+
+    // Ticking the last missing gene ticks the segment.
+    await genes[2].click();
+    await expect(all).toBeChecked();
+
+    await all.click();
+    for (const gene of genes) await expect(gene).not.toBeChecked();
+    await expect(page.getByRole("button", { name: "Download" })).toBeDisabled();
+  });
+
+  test("segment checkbox skips genes unavailable for the FASTA type", async ({
+    page,
+  }) => {
+    await page
+      .getByRole("radio", { name: "Select translated sequences" })
+      .click();
+    await page.getByRole("checkbox", { name: "Select all IGH genes" }).click();
+
+    await expect(
+      page.getByRole("checkbox", { name: "Select IGHV", exact: true }),
+    ).toBeChecked();
+    for (const gene of ["IGHD", "IGHJ"]) {
+      await expect(
+        page.getByRole("checkbox", { name: `Select ${gene}`, exact: true }),
+      ).not.toBeChecked();
+    }
+  });
+});
+
+test("prepub download combines IGH and TRG selections", async ({ page }) => {
+  await mockBackend(page);
+  // Registered after mockBackend, so it takes precedence.
+  await page.route("**/meta/version", (route) =>
+    route.fulfill({
+      json: { frontendImage: "", backendImage: "", currentEnv: "prepub" },
+    }),
+  );
+  await page.goto("/download");
+
+  await page.getByRole("checkbox", { name: "Select IGHV", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Select TRGV", exact: true }).check();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("Homo-sapiens_Igh+Trg_genomic");
+
+  // Changing the FASTA type clears both loci.
+  await page.getByRole("radio", { name: "Select translated sequences" }).click();
+  await expect(page.getByRole("button", { name: "Download" })).toBeDisabled();
 });
